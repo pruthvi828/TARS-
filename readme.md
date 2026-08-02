@@ -1,5 +1,6 @@
-# ⚙️ MARK L (50)
-### The Ultimate Cross-Platform Personal AI Assistant — By FatihMakes
+# ⚙️ PRUTHVI'S TARS
+### A Personal AI Assistant — Built & Owned by **Pruthvi**
+> Originally based on MARK L (50) by FatihMakes
 
 > 📺 **[Watch the full setup video on YouTube](https://www.youtube.com/@FatihMakes)**
 
@@ -163,12 +164,22 @@ Licensed under **[Creative Commons BY-NC 4.0](https://creativecommons.org/licens
 
 ---
 
-## 👤 Connect with the Creator
+## 👤 About This Build
 
-Engineered by a developer building a real-world JARVIS-style assistant.
-⭐ **Star the repository to support the journey to Mark 100.**
+This is **PRUTHVI'S TARS** — a custom-built, personally engineered AI assistant.
 
-| Platform | Link |
+Built and maintained by **Pruthvi**. All customizations, integrations, and
+enhancements in this repository are the work of Pruthvi.
+
+> Original MARK L framework by FatihMakes — heavily modified and extended.
+
+---
+
+## 🔒 Ownership
+
+| Field | Value |
 | --- | --- |
-| YouTube | [@FatihMakes](https://www.youtube.com/@FatihMakes) |
-| Instagram | [@fatihmakes](https://www.instagram.com/fatihmakes) |
+| **Owner** | Pruthvi |
+| **Project** | PRUTHVI'S TARS |
+| **Year** | 2026 |
+| **Base** | MARK L (50) by FatihMakes |

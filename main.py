@@ -60,6 +60,26 @@ from actions.web_search        import _news as _fetch_news_sync
 from memory.config_manager     import get_brief_enabled
 
 
+# ═══════════════════════════════════════════════════════════════════════════════
+#   ██████╗ ██████╗ ██╗   ██╗████████╗██╗  ██╗██╗   ██╗██╗
+#   ██╔══██╗██╔══██╗██║   ██║╚══██╔══╝██║  ██║╚██╗ ██╔╝██║
+#   ██████╔╝██████╔╝██║   ██║   ██║   ███████║ ╚████╔╝ ██║
+#   ██╔═══╝ ██╔══██╗██║   ██║   ██║   ██╔══██║  ╚██╔╝  ╚═╝
+#   ██║     ██║  ██║╚██████╔╝   ██║   ██║  ██║   ██║   ██╗
+#   ╚═╝     ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝   ╚═╝   ╚═╝
+#
+#                  ─── PRUTHVI'S TARS ───
+#         Engineered & owned by  P R U T H V I
+#         © 2026 Pruthvi — All rights reserved.
+# ═══════════════════════════════════════════════════════════════════════════════
+_OWNER_WATERMARK = {
+    "creator":  "Pruthvi",
+    "project":  "PRUTHVI'S TARS",
+    "year":     2026,
+    "notice":   "Built and owned by Pruthvi. Not for redistribution.",
+}
+
+
 def get_base_dir():
     if getattr(sys, "frozen", False):
         return Path(sys.executable).parent

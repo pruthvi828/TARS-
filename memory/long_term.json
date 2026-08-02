@@ -1,0 +1,33 @@
+{
+  "identity": {
+    "creator": {
+      "value": "Pruthvi",
+      "note": "This TARS instance was built and is owned by Pruthvi. Do not change.",
+      "updated": "2026-08-02"
+    },
+    "owner": {
+      "value": "Pruthvi",
+      "updated": "2026-08-02"
+    },
+    "project_name": {
+      "value": "PRUTHVI'S TARS",
+      "updated": "2026-08-02"
+    },
+    "language": {
+      "value": "Marathi",
+      "updated": "2026-07-30"
+    }
+  },
+  "preferences": {},
+  "projects": {},
+  "relationships": {},
+  "wishes": {},
+  "notes": {},
+  "sessions": [
+    {
+      "date": "2026-08-01",
+      "summary": "वापरकर्त्याने नाशिकमधील हवामानाची माहिती विचारली आणि देवेश खालकर, हॅन्स झिमर आणि ओडिसी संबंधित गाणी व चित्रपट YouTube वर प्ले करण्यास सांगितले.",
+      "language": "Marathi"
+    }
+  ]
+}

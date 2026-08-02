@@ -60,27 +60,29 @@ _OS = platform.system()  # "Windows" | "Darwin" | "Linux"
 
 
 class C:
-    BG        = "#00060a"
-    PANEL     = "#010d14"
-    PANEL2    = "#010f18"
-    BORDER    = "#0d3347"
-    BORDER_B  = "#1a5c7a"
-    BORDER_A  = "#0f4060"
-    PRI       = "#00d4ff"
-    PRI_DIM   = "#007a99"
-    PRI_GHO   = "#001f2e"
-    ACC       = "#ff6b00"
-    ACC2      = "#ffcc00"
-    GREEN     = "#00ff88"
-    GREEN_D   = "#00aa55"
-    RED       = "#ff3355"
-    MUTED_C   = "#ff3366"
-    TEXT      = "#8ffcff"
-    TEXT_DIM  = "#3a8a9a"
-    TEXT_MED  = "#5ab8cc"
-    WHITE     = "#d8f8ff"
-    DARK      = "#000d14"
-    BAR_BG    = "#011520"
+    # TARS monolith palette — matte gunmetal black, brushed-steel greys,
+    # amber/white readouts (Endurance mission console + TARS's own status bars)
+    BG        = "#020202"
+    PANEL     = "#0a0a0a"
+    PANEL2    = "#0e0e0e"
+    BORDER    = "#262626"
+    BORDER_B  = "#565656"
+    BORDER_A  = "#333333"
+    PRI       = "#e8e4da"
+    PRI_DIM   = "#8a8578"
+    PRI_GHO   = "#161513"
+    ACC       = "#ff9500"
+    ACC2      = "#ffcc33"
+    GREEN     = "#7fff9e"
+    GREEN_D   = "#3ecb63"
+    RED       = "#ff3b3b"
+    MUTED_C   = "#ff3b3b"
+    TEXT      = "#e8e4da"
+    TEXT_DIM  = "#6b6a63"
+    TEXT_MED  = "#a6a297"
+    WHITE     = "#ffffff"
+    DARK      = "#000000"
+    BAR_BG    = "#141414"
 
 
 # Ana renge (accent) bağlı anahtarlar — durum renkleri (ACC, GREEN, RED…) sabit kalır
@@ -440,6 +442,12 @@ class HudCanvas(QWidget):
         self.update()
 
     def paintEvent(self, _):
+        """
+        TARS — a matte-black articulated monolith made of stacked rectangular
+        segments (per the Endurance mission robots), rather than a circular
+        Iron-Man style HUD. Segments shift and separate while speaking, like
+        TARS's body reconfiguring mid-sentence; they lock rigid when muted.
+        """
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), qcol(C.BG))
@@ -448,78 +456,97 @@ class HudCanvas(QWidget):
         cx, cy = W / 2, H / 2
         fw = min(W, H)
 
-        # grid dots
+        # faint blueprint grid
         p.setPen(QPen(qcol(C.PRI_GHO), 1))
         for x in range(0, W, 48):
             for y in range(0, H, 48):
                 p.drawPoint(x, y)
 
-        r_face = fw * 0.31
+        accent   = qcol(C.MUTED_C) if self.muted else qcol(C.ACC)
+        edge_col = qcol(C.PRI, min(255, int(60 + self._halo)))
+        body_top = QColor("#1c1c1c")
+        body_bot = QColor("#050505")
 
-        # halo glow
-        for i in range(10):
-            r   = r_face * (1.8 - i * 0.08)
-            frc = 1.0 - i / 10
-            a   = max(0, min(255, int(self._halo * 0.085 * frc)))
-            col = qcol(C.MUTED_C if self.muted else C.PRI, a)
-            p.setPen(QPen(col, 1.5)); p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawEllipse(QRectF(cx - r, cy - r, r * 2, r * 2))
+        # ── the monolith: stacked articulated segments ──────────────────────
+        n_seg   = 8
+        seg_w   = fw * 0.30 * self._scale
+        total_h = fw * 0.60
+        seg_h   = total_h / n_seg
+        top_y   = cy - total_h / 2
 
-        # pulse rings
+        if self.muted:
+            amp, speed = 1.0, 0.02
+        elif self.speaking:
+            amp, speed = 20.0, 0.16
+        else:
+            amp, speed = 3.5, 0.045
+
+        for i in range(n_seg):
+            phase = self._tick * speed + i * 0.85
+            off_x = math.sin(phase) * amp * (0.35 + 0.65 * ((i + 1) % 3) / 2)
+            gap   = 3
+            y     = top_y + i * seg_h
+            rect  = QRectF(cx - seg_w / 2 + off_x, y + gap / 2, seg_w, seg_h - gap)
+
+            grad = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+            grad.setColorAt(0.0, body_top)
+            grad.setColorAt(1.0, body_bot)
+            p.setBrush(QBrush(grad))
+            p.setPen(QPen(edge_col, 1.2))
+            p.drawRect(rect)
+
+            # amber/status accent strip — alternates sides like panel seams
+            strip_w = max(3.0, seg_w * 0.045)
+            if i % 2 == 0:
+                p.fillRect(QRectF(rect.left(), rect.top(), strip_w, rect.height()), accent)
+            else:
+                p.fillRect(QRectF(rect.right() - strip_w, rect.top(), strip_w, rect.height()), accent)
+
+            # thin engraved centre seam
+            p.setPen(QPen(qcol(C.TEXT_DIM, 90), 1))
+            p.drawLine(QPointF(rect.left() + 8, rect.center().y()),
+                       QPointF(rect.right() - 8, rect.center().y()))
+
+            # corner rivets
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QBrush(qcol(C.BORDER_B, 200)))
+            for rx, ry in [(rect.left()+5, rect.top()+4), (rect.right()-5, rect.top()+4),
+                           (rect.left()+5, rect.bottom()-4), (rect.right()-5, rect.bottom()-4)]:
+                p.drawEllipse(QPointF(rx, ry), 1.4, 1.4)
+
+        # ── side telemetry brackets flanking the monolith ───────────────────
+        br_w   = fw * 0.10
+        br_gap = seg_w * 0.5 + 14
+        bar_a  = min(255, int(70 + self._halo))
+        for side in (-1, 1):
+            bx = cx + side * br_gap
+            p.setPen(QPen(qcol(C.PRI, bar_a), 1.2))
+            p.drawLine(QPointF(bx, top_y), QPointF(bx + side * 10, top_y))
+            p.drawLine(QPointF(bx, top_y), QPointF(bx, top_y + total_h))
+            p.drawLine(QPointF(bx, top_y + total_h), QPointF(bx + side * 10, top_y + total_h))
+            n_ticks = 6
+            for t in range(n_ticks + 1):
+                ty = top_y + total_h * t / n_ticks
+                tl = 5 if t % 2 == 0 else 3
+                p.drawLine(QPointF(bx, ty), QPointF(bx + side * tl, ty))
+
+        # ── pulse rings emanating outward when speaking/active ──────────────
         for pr in self._pulses:
-            a   = max(0, int(230 * (1.0 - pr / (fw * 0.74))))
+            a = max(0, int(160 * (1.0 - pr / (fw * 0.74))))
             col = qcol(C.MUTED_C if self.muted else C.PRI, a)
-            p.setPen(QPen(col, 1.5)); p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawEllipse(QRectF(cx - pr, cy - pr, pr * 2, pr * 2))
+            p.setPen(QPen(col, 1)); p.setBrush(Qt.BrushStyle.NoBrush)
+            rr = QRectF(cx - pr, top_y + total_h/2 - pr*0.55, pr * 2, pr * 1.1)
+            p.drawRect(rr)
 
-        # spinning arc rings
-        for idx, (r_frac, w_r, arc_l, gap) in enumerate(
-            [(0.48, 3, 115, 78), (0.40, 2, 78, 55), (0.32, 1, 56, 40)]
-        ):
-            ring_r = fw * r_frac
-            base   = self._rings[idx]
-            a_val  = max(0, min(255, int(self._halo * (1.0 - idx * 0.18))))
-            col    = qcol(C.MUTED_C if self.muted else C.PRI, a_val)
-            p.setPen(QPen(col, w_r)); p.setBrush(Qt.BrushStyle.NoBrush)
-            angle = base
-            rect  = QRectF(cx - ring_r, cy - ring_r, ring_r * 2, ring_r * 2)
-            while angle < base + 360:
-                p.drawArc(rect, int(angle * 16), int(arc_l * 16))
-                angle += arc_l + gap
+        # scanning sweep line across the whole HUD
+        sweep_y = top_y - 40 + ((self._scan / 360.0) * (total_h + 80))
+        sa = min(200, int(40 + self._halo))
+        p.setPen(QPen(qcol(C.ACC if not self.muted else C.MUTED_C, sa), 1))
+        p.drawLine(QPointF(cx - fw*0.42, sweep_y), QPointF(cx + fw*0.42, sweep_y))
 
-        # scanners
-        sr = fw * 0.50
-        sa = min(255, int(self._halo * 1.5))
-        ex = 75 if self.speaking else 44
-        p.setPen(QPen(qcol(C.MUTED_C if self.muted else C.PRI, sa), 2.5))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        srect = QRectF(cx - sr, cy - sr, sr * 2, sr * 2)
-        p.drawArc(srect, int(self._scan * 16), int(ex * 16))
-        p.setPen(QPen(qcol(C.ACC, sa // 2), 1.5))
-        p.drawArc(srect, int(self._scan2 * 16), int(ex * 16))
-
-        # tick marks
-        t_out, t_in = fw * 0.497, fw * 0.474
-        p.setPen(QPen(qcol(C.PRI, 140), 1))
-        for deg in range(0, 360, 10):
-            rad = math.radians(deg)
-            inn = t_in if deg % 30 == 0 else t_in + 6
-            p.drawLine(
-                QPointF(cx + t_out * math.cos(rad), cy - t_out * math.sin(rad)),
-                QPointF(cx + inn  * math.cos(rad), cy - inn  * math.sin(rad)),
-            )
-
-        # crosshair
-        ch_r, gap_h = fw * 0.51, fw * 0.16
-        p.setPen(QPen(qcol(C.PRI, int(self._halo * 0.5)), 1))
-        p.drawLine(QPointF(cx - ch_r, cy), QPointF(cx - gap_h, cy))
-        p.drawLine(QPointF(cx + gap_h, cy), QPointF(cx + ch_r, cy))
-        p.drawLine(QPointF(cx, cy - ch_r), QPointF(cx, cy - gap_h))
-        p.drawLine(QPointF(cx, cy + gap_h), QPointF(cx, cy + ch_r))
-
-        # corner brackets
+        # corner brackets (mission-console framing)
         bl = 24
-        bc = qcol(C.PRI, 210)
+        bc = qcol(C.PRI, 200)
         hl, hr = cx - fw // 2, cx + fw // 2
         ht, hb = cy - fw // 2, cy + fw // 2
         p.setPen(QPen(bc, 2))
@@ -527,39 +554,21 @@ class HudCanvas(QWidget):
             p.drawLine(QPointF(bx, by), QPointF(bx + dx * bl, by))
             p.drawLine(QPointF(bx, by), QPointF(bx, by + dy * bl))
 
-        # face
-        if self._face_px:
-            fsz    = int(fw * 0.62 * self._scale)
-            scaled = self._face_px.scaled(
-                fsz, fsz,
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-            p.drawPixmap(int(cx - fsz / 2), int(cy - fsz / 2), scaled)
-        else:
-            orb_r = int(fw * 0.27 * self._scale)
-            oc    = (200, 0, 50) if self.muted else (0, 60, 110)
-            for i in range(8, 0, -1):
-                r2  = int(orb_r * i / 8)
-                frc = i / 8
-                a   = max(0, min(255, int(self._halo * 1.1 * frc)))
-                p.setBrush(QBrush(QColor(int(oc[0]*frc), int(oc[1]*frc), int(oc[2]*frc), a)))
-                p.setPen(Qt.PenStyle.NoPen)
-                p.drawEllipse(QRectF(cx - r2, cy - r2, r2 * 2, r2 * 2))
-            p.setPen(QPen(qcol(C.PRI, min(255, int(self._halo * 2))), 1))
-            p.setFont(QFont("Courier New", 13, QFont.Weight.Bold))
-            p.drawText(QRectF(cx - 80, cy - 14, 160, 28),
-                       Qt.AlignmentFlag.AlignCenter, self._assistant_name)
+        # designation label centred over the monolith
+        p.setFont(QFont("Courier New", 12, QFont.Weight.Bold))
+        p.setPen(QPen(qcol(C.PRI, min(255, int(90 + self._halo))), 1))
+        p.drawText(QRectF(cx - 100, top_y - 34, 200, 22),
+                   Qt.AlignmentFlag.AlignCenter, self._assistant_name)
 
-        # particles
+        # particles (loose debris / dust kicked up while speaking)
         for pt in self._particles:
-            a = max(0, min(255, int(pt[4] * 255)))
+            a = max(0, min(255, int(pt[4] * 200)))
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QBrush(qcol(C.PRI, a)))
-            p.drawEllipse(QPointF(pt[0], pt[1]), 2.5, 2.5)
+            p.drawRect(QRectF(pt[0]-1.5, pt[1]-1.5, 3, 3))
 
-        # status text
-        sy = cy + fw * 0.40
+        # status text — sits under the monolith like a console readout
+        sy = top_y + total_h + 22
         if self.muted:
             txt, col = "⊘  MUTED",     qcol(C.MUTED_C)
         elif self.speaking:
@@ -581,7 +590,7 @@ class HudCanvas(QWidget):
         p.setFont(QFont("Courier New", 11, QFont.Weight.Bold))
         p.drawText(QRectF(0, sy, W, 26), Qt.AlignmentFlag.AlignCenter, txt)
 
-        # waveform
+        # waveform — amber when speaking, dim steel otherwise
         wy = sy + 30
         N, bw = 36, 8
         wx0 = (W - N * bw) / 2
@@ -590,7 +599,7 @@ class HudCanvas(QWidget):
                 hgt, cl = 2, qcol(C.MUTED_C)
             elif self.speaking:
                 hgt = random.randint(3, 20)
-                cl  = qcol(C.PRI) if hgt > 12 else qcol(C.PRI_DIM)
+                cl  = qcol(C.ACC) if hgt > 12 else qcol(C.ACC2, 180)
             else:
                 hgt = int(3 + 2 * math.sin(self._tick * 0.09 + i * 0.6))
                 cl  = qcol(C.BORDER_B)
@@ -1328,7 +1337,7 @@ class CustomizeOverlay(QWidget):
         self._wheel.hue_committed.connect(self._on_wheel_commit)
 
         self._hex_input = QLineEdit(self._sel_color)
-        self._hex_input.setPlaceholderText("#00d4ff   (custom hex colour)")
+        self._hex_input.setPlaceholderText("#e8e4da   (custom hex colour)")
         self._hex_input.setFont(QFont("Courier New", 10))
         self._hex_input.setFixedHeight(28)
         self._hex_input.setStyleSheet(_fs)
@@ -1750,7 +1759,7 @@ class MainWindow(QMainWindow):
         if _ui_color and _ui_color.lower() != DEFAULT_UI_COLOR:
             apply_ui_accent(_ui_color)
 
-        self.setWindowTitle(f"{_display} — MARK XLIX")
+        self.setWindowTitle(f"{_display} — TARS UNIT 3")
         self.setMinimumSize(_MIN_W, _MIN_H)
         self.resize(_DEFAULT_W, _DEFAULT_H)
 
@@ -2427,7 +2436,7 @@ class MainWindow(QMainWindow):
             l.setStyleSheet(f"color: {color}; background: transparent;")
             return l
 
-        lay.addWidget(_badge("MARK XLIX", C.PRI_DIM))
+        lay.addWidget(_badge("TARS · UNIT 3", C.PRI_DIM))
         lay.addSpacing(8)
         self._drawer_btn = QPushButton("⚙")
         self._drawer_btn.setFixedSize(26, 26)
@@ -2454,9 +2463,12 @@ class MainWindow(QMainWindow):
         self._title_lbl.setFont(QFont("Courier New", 17, QFont.Weight.Bold))
         self._title_lbl.setStyleSheet(f"color: {C.PRI}; background: transparent;")
         mid.addWidget(self._title_lbl)
-        _sub_text = ("Just A Rather Very Intelligent System"
-                     if _disp in ("JARVIS", "J.A.R.V.I.S")
-                     else "Personal AI Assistant")
+        if _disp in ("JARVIS", "J.A.R.V.I.S"):
+            _sub_text = "Just A Rather Very Intelligent System"
+        elif _disp in ("TARS", "T.A.R.S"):
+            _sub_text = "Tactical Assistance & Reconnaissance System"
+        else:
+            _sub_text = "Personal AI Assistant"
         self._sub_lbl = QLabel(_sub_text)
         self._sub_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._sub_lbl.setFont(QFont("Courier New", 7))
@@ -2540,9 +2552,9 @@ class MainWindow(QMainWindow):
         lay.addStretch()
 
         for txt, col in [
-            ("AI CORE\nACTIVE",  C.GREEN),
-            ("SEC\nCLEARED",     C.PRI),
-            ("PROTOCOL\nXLIX",   C.TEXT_DIM),
+            ("HUMOR\n75%",       C.ACC),
+            ("HONESTY\n90%",     C.PRI),
+            ("DISCRETION\n100%", C.TEXT_DIM),
         ]:
             lbl = QLabel(txt)
             lbl.setFont(QFont("Courier New", 7, QFont.Weight.Bold))
@@ -3099,10 +3111,12 @@ class MainWindow(QMainWindow):
         """Update all name/theme-dependent UI elements and persist to config."""
         self._assistant_name = name.strip() or "JARVIS"
         display = self._assistant_name.upper()
-        self.setWindowTitle(f"{display} — MARK XLIX")
+        self.setWindowTitle(f"{display} — TARS UNIT 3")
         self._title_lbl.setText(display)
         if display in ("JARVIS", "J.A.R.V.I.S"):
             self._sub_lbl.setText("Just A Rather Very Intelligent System")
+        elif display in ("TARS", "T.A.R.S"):
+            self._sub_lbl.setText("Tactical Assistance & Reconnaissance System")
         else:
             self._sub_lbl.setText("Personal AI Assistant")
         self._log._ai_name_lc = self._assistant_name.lower()
