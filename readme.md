@@ -1,8 +1,5 @@
 # ⚙️ PRUTHVI'S TARS
 ### A Personal AI Assistant — Built & Owned by **Pruthvi**
-> Originally based on MARK L (50) by FatihMakes
-
-> 📺 **[Watch the full setup video on YouTube](https://www.youtube.com/@FatihMakes)**
 
 A real-time voice AI that can hear, see, understand, and control your computer — on any OS. Supports Windows, macOS, and Linux. Built on the Gemini Live API for native audio streaming, delivering zero subscriptions and total digital autonomy.
 
@@ -10,7 +7,7 @@ A real-time voice AI that can hear, see, understand, and control your computer �
 
 ## ✨ Overview
 
-MARK L is where the assistant stops being a tool and starts being a presence. It remembers yesterday's conversation, watches the topics you care about, and speaks first when it has something worth saying. The goal of this build was continuity — JARVIS should feel like it never fully left, even after you close it.
+PRUTHVI'S TARS is where the assistant stops being a tool and starts being a presence. It remembers yesterday's conversation, watches the topics you care about, and speaks first when it has something worth saying. The goal of this build was continuity — TARS should feel like it never fully left, even after you close it.
 
 It's not just an assistant — it's an extension of your digital life.
 
@@ -52,53 +49,41 @@ It's not just an assistant — it's an extension of your digital life.
 
 ---
 
-## 🆕 What's New in Mark L
+## 🆕 Key Features
 
-### 🗓️ Session Memory — JARVIS Remembers Yesterday
-At the end of every session, JARVIS generates a 1-2 sentence summary of what was discussed and saves it to memory. The next morning, it's mentioned naturally in the briefing:
-> *"Good morning, sir — it's 09:15. Yesterday you were working on the Mark L background monitoring feature. Fetching today's headlines now."*
+### 🗓️ Session Memory — TARS Remembers Yesterday
+At the end of every session, TARS generates a 1-2 sentence summary of what was discussed and saves it to memory. The next morning, it's mentioned naturally in the briefing:
+> *"Good morning, sir — it's 09:15. Yesterday you were working on the background monitoring feature. Fetching today's headlines now."*
 
 The summary is consumed immediately after use — it never repeats in future briefings and adds zero long-term bloat to memory.
 
-### 👁️‍🗨️ Background Monitoring — JARVIS Watches While You're Away
-Tell JARVIS to monitor any topic and it checks for new developments once a day using DuckDuckGo news. When a headline changes, it reports back naturally in your language:
-> *"Efendim, takip ettiğiniz yapay zeka haberlerinde bir gelişme var: Google yeni bir model duyurdu."*
+### 👁️‍🗨️ Background Monitoring — TARS Watches While You're Away
+Tell TARS to monitor any topic and it checks for new developments once a day using DuckDuckGo news. When a headline changes, it reports back naturally in your language.
 
-Fully opt-in — JARVIS monitors nothing without being explicitly asked. Crypto, financial, and trading topics are blocked at the code level regardless of what is requested. Same headline never triggers twice.
+Fully opt-in — TARS monitors nothing without being explicitly asked. Crypto, financial, and trading topics are blocked at the code level regardless of what is requested. Same headline never triggers twice.
 
 ### 🔔 Proactive System 2.0 — Context-Aware, Time-Aware, Non-Repetitive
-The proactive engine was rebuilt from the ground up. Instead of a generic check-in after 15 minutes of silence, JARVIS now:
+The proactive engine was rebuilt from the ground up. TARS now:
 - Knows the **time of day** — morning tone differs from evening tone
 - Knows your **active projects** from memory and can ask how something is going
 - Knows your **monitored topics** and can bring one up naturally
 - Knows **what you were just talking about** (last 8 conversation turns)
 - **Rotates** between three focus areas so it never opens with the same line twice
-- Has a 20-minute cooldown (up from 10) — less intrusive, more meaningful
+- Has a 20-minute cooldown — less intrusive, more meaningful
 
 ### 👁️ Instant Vision Acknowledgment — No More Silent Waiting
-When you ask JARVIS to look at your screen or camera, it no longer goes silent while processing. It immediately says something natural ("Looking at your screen now, sir" / "Ekrana bakıyorum efendim") while the capture runs. The actual analysis follows as the next response.
+When you ask TARS to look at your screen or camera, it no longer goes silent while processing. It immediately says something natural while the capture runs. The actual analysis follows as the next response.
 
 ### 📰 Parallel News Search — First Result Wins
-News queries now run Gemini Grounded Search and DuckDuckGo news simultaneously in two threads. Whichever delivers a valid result first is used; the other is silently discarded. A Gemini 503 error no longer delays results — the DDG fallback is already running in parallel.
-
----
-
-## 🗺️ Mark Roadmap
-
-| Mark | Focus |
-|---|---|
-| **XLVIII** | Instant interrupt · parallel news · two-phase briefing · exponential backoff · vision cooldown |
-| **XLIX** | Auto-start · clipboard intelligence · assistant customization |
-| **L** | Session memory · background monitoring · proactive 2.0 · instant vision · parallel news search |
-| **LI+** | Plugin system · email · quiz mode · calorie counter · calendar |
+News queries now run Gemini Grounded Search and DuckDuckGo news simultaneously in two threads. Whichever delivers a valid result first is used; the other is silently discarded.
 
 ---
 
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/FatihMakes/Mark-L.git
-cd Mark-L
+git clone https://github.com/pruthvi828/TARS-.git
+cd TARS-
 pip install -r requirements.txt
 python main.py
 ```
@@ -121,7 +106,7 @@ python main.py
 ## 🗂️ Project Structure
 
 ```
-Mark L/
+PRUTHVI'S TARS/
 ├── main.py                   # Core loop — Gemini Live session, audio I/O, tool dispatch
 ├── ui.py                     # PyQt6 HUD — waveform, log panel, interrupt button, camera feed
 ├── setup.py                  # First-run configuration wizard
@@ -164,17 +149,6 @@ Licensed under **[Creative Commons BY-NC 4.0](https://creativecommons.org/licens
 
 ---
 
-## 👤 About This Build
-
-This is **PRUTHVI'S TARS** — a custom-built, personally engineered AI assistant.
-
-Built and maintained by **Pruthvi**. All customizations, integrations, and
-enhancements in this repository are the work of Pruthvi.
-
-> Original MARK L framework by FatihMakes — heavily modified and extended.
-
----
-
 ## 🔒 Ownership
 
 | Field | Value |
@@ -182,4 +156,4 @@ enhancements in this repository are the work of Pruthvi.
 | **Owner** | Pruthvi |
 | **Project** | PRUTHVI'S TARS |
 | **Year** | 2026 |
-| **Base** | MARK L (50) by FatihMakes |
+| **GitHub** | [github.com/pruthvi828/TARS-](https://github.com/pruthvi828/TARS-) |
