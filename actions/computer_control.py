@@ -1,4 +1,6 @@
 #computer_control.py
+__author__ = "Pruthvi"
+__owner_signature__ = "PRUTHVI_TARS_OWNED_BY_PRUTHVI"
 import io
 import json
 import platform

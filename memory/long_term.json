@@ -14,8 +14,8 @@
       "updated": "2026-08-02"
     },
     "language": {
-      "value": "Marathi",
-      "updated": "2026-07-30"
+      "value": "Hindi",
+      "updated": "2026-08-24"
     }
   },
   "preferences": {},
@@ -23,11 +23,5 @@
   "relationships": {},
   "wishes": {},
   "notes": {},
-  "sessions": [
-    {
-      "date": "2026-08-01",
-      "summary": "वापरकर्त्याने नाशिकमधील हवामानाची माहिती विचारली आणि देवेश खालकर, हॅन्स झिमर आणि ओडिसी संबंधित गाणी व चित्रपट YouTube वर प्ले करण्यास सांगितले.",
-      "language": "Marathi"
-    }
-  ]
+  "sessions": []
 }

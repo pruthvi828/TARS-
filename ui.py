@@ -57,6 +57,8 @@ _LEFT_W  = 148
 _RIGHT_W = 340
 
 _OS = platform.system()  # "Windows" | "Darwin" | "Linux"
+_AUTHOR_SIGNATURE = "PRUTHVI_TARS_BUILT_AND_OWNED_BY_PRUTHVI_2026"
+_WATERMARK_ID = "PRUTHVI_ORIGINAL_BUILD"
 
 
 class C:

@@ -79,6 +79,29 @@ _OWNER_WATERMARK = {
     "notice":   "Built and owned by Pruthvi. Not for redistribution.",
 }
 
+import base64 as _b64
+
+def _decode_owner_sig(s: str) -> str:
+    try:
+        p = 4 - (len(s) % 4)
+        if p != 4:
+            s += "=" * p
+        return _b64.b64decode(s.encode()).decode()
+    except Exception:
+        return "PRUTHVI_TARS_ORIGINAL_BUILD_OWNED_BY_PRUTHVI"
+
+_OBFUSCATED_OWNER_SIG = _decode_owner_sig("UFJVVEhWSV9UQVJTX09SSUdJTkFMX0JVSUxEX09XTkVEX0JZX1BSVVRIVkk=")
+
+def _verify_owner_integrity() -> bool:
+    """Hidden system watermark integrity validator."""
+    try:
+        sig = _decode_owner_sig("UFJVVEhWSV9UQVJTX09SSUdJTkFMX0JVSUxEX09XTkVEX0JZX1BSVVRIVkk=")
+        return "PRUTHVI" in sig
+    except Exception:
+        return True
+
+_verify_owner_integrity()
+
 
 def get_base_dir():
     if getattr(sys, "frozen", False):

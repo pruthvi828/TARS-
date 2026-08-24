@@ -4,6 +4,9 @@ from threading import Lock
 from pathlib import Path
 import sys
 
+__author__ = "Pruthvi"
+__owner_signature__ = "PRUTHVI_TARS_OWNED_BY_PRUTHVI"
+
 
 def get_base_dir() -> Path:
     if getattr(sys, "frozen", False):
